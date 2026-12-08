@@ -1,0 +1,24 @@
+# Publica no cPanel da HostGator a cada push na main (#177 do cockpit).
+# Ferramenta, backup e volta-atrás: https://github.com/xv3g4s/deploy-sites-cpanel
+# Alvo provisório: novosite.salaomorenos.com.br (o domínio principal ainda é o WordPress). Trocar 'dominio' quando o Vegas decidir a virada.
+# Segredos do repo: CPANEL_HOST, CPANEL_USER, CPANEL_TOKEN.
+name: Publicar no cPanel
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: publicar o HEAD da main ou voltar o último deploy
+        type: choice
+        options: [publicar, voltar]
+        default: publicar
+jobs:
+  cpanel:
+    uses: xv3g4s/deploy-sites-cpanel/.github/workflows/publicar.yml@main
+    with:
+      dominio: novosite.salaomorenos.com.br
+      pasta: public
+      caminhos: "/ unidades/ servicos/"
+      acao: ${{ inputs.acao || 'publicar' }}
+    secrets: inherit
